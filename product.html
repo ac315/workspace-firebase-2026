@@ -54,9 +54,9 @@
                           <option value="4"></option>
                           <option value="5"></option>
                         </datalist>
-                        <p> Current rating: 5 stars</p>
+                        <p id="latterRating"> Current rating: 5 stars</p>
                         <p> 
-                        <img src="img/star_rating_01_raised_5_stars.png" width="100" height="20" alt="Current rating: 5 stars" id="current-rating">
+                        <img src="img/star_rating_01_raised_5_stars.png" id="latterimageRating" width="100" height="20" alt="Current rating: 5 stars" id="current-rating">
                        </p>
                         <button>Add to Order and submit review</button>
                     </div>
@@ -111,7 +111,7 @@
       import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
       // Add Firebase products that you want to use
       import { getAuth } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js';
-      import { getFirestore } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js';
+      import { getFirestore,collection,query,orderBy,limit,getDocs,onSnapshot } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js';
 
       /* Change the configuration */
       const firebaseConfig = {
@@ -125,7 +125,77 @@
       // Initialize Firebase
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
+      const ratingCollection = collection(db, 'Foodrating');
 
+      // Get top rated items from Firestore
+async function getTopitems(){
+    const q = query(ratingCollection, orderBy('average', 'desc'), limit(3));
+    const snapshot = await getDocs(q);
+
+    const topItems = document.getElementById('top-rated-items');
+
+    // Clear the previous content
+    topItems.innerHTML = "";
+
+    snapshot.forEach((doc)=>{
+        const data = doc.data();
+
+        // Get the item name
+        let itemName = doc.id;
+
+        if (doc.id === 'latte-rating'){
+            itemName = 'Latte';
+        } else if (doc.id === 'matcha-rating'){
+            itemName = 'Matcha Latte';
+        } else if (doc.id === 'cookie-rating'){
+            itemName = 'Chocolate Chip Cookie';
+        } else if (doc.id === 'bagel-rating'){
+            itemName = 'Bagel Sandwich';
+        }
+
+        // Create an HTML element for each item
+        const item = document.createElement('p');
+
+        item.textContent = itemName + " - " +
+            Number(data.average).toFixed(1) + " stars";
+
+        topItems.appendChild(item);
+
+        console.log(`Item: ${doc.id}, Average Rating: ${data.average}`);
+    });
+
+}
+
+getTopitems();
+
+      // Update the current rating display for Latte
+      const imgE = document.getElementById('latterimageRating');
+      const ratingE = document.getElementById('latterRating');
+      // getDocs --- staic snapshot,  onSnapshot --- real time update 
+      onSnapshot(ratingCollection,(snapshot)=>{
+        // the database request is done, now we can update the UI
+        snapshot.forEach((doc)=>{
+          //console.log(doc.id, '=>', doc.data());
+          if(doc.id === 'latte-rating'){
+            const data = doc.data();
+            console.log(data);
+            const aver = data.average;
+            console.log(`Item: ${doc.id}, Average Rating: ${aver}`);
+            ratingE.textContent = "Current rating: " + aver + " stars";
+            if (aver >= 4.5){
+              imgE.setAttribute('src', "img/star_rating_01_raised_5_stars.png");
+            } else if (aver >= 3.5){
+              imgE.setAttribute('src', "img/star_rating_02_raised_4_stars.png");
+            } else if (aver >= 2.5){
+               imgE.setAttribute('src', "img/star_rating_03_raised_3_stars.png");
+            } else if (aver >= 1.5){
+              imgE.setAttribute('src', "img/star_rating_04_raised_2_stars.png");
+            } else {
+              imgE.setAttribute('src', "img/star_rating_05_raised_1_star.png");
+            }
+          }
+        });
+      });
 
 
     </script>
