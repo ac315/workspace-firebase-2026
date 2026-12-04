@@ -1,203 +1,166 @@
-<html>
-  <head>
-    <link rel="stylesheet" type="text/css" href="css/styles.css" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" type="text/css" href="css/styles.css">
     <title>Product Page</title>
+
     <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-      }
-
-      body {
-        max-width: 1200px;
-        min-height: 100vh;
-        margin: 0 auto;
-        padding: 2rem clamp(1rem, 4vw, 3rem);
-      }
-
-      #popular-section {
-        margin: 1rem auto;
-        padding: clamp(1rem, 3vw, 2rem);
-      }
-
-      #popular-section h2 {
-        margin: 0 0 1.5rem;
-        text-align: center;
-      }
-
-    </style>
-    
-  </head>
-
-  <body>
-
-        <!-- Popular Items Section -->
-        <div id="popular-section">
-            <h2>Popular Favorites</h2>
-            <!-- Carousel Container -->
-            <div class="carousel-container">
-                <button class="carousel-btn prev" >&#8249;</button>
-                <div class="carousel" id="popular-carousel">
-                    <!-- Each menu item in the carousel -->
-                    <div class="menu-item">
-                        <img src="img/hotLatte.png" alt="Latte" class="menu-image">
-                        <h3>Latte</h3>
-                        <p>Smooth espresso combined with steamed milk.(<span>5</span>)</p>
-                        <p>$4.00</p>
-                        <label for="latte-rating">Rating:</label>
-                        <input type="range" id="latte-rating" name="latte-rating" min="1" max="5" value="5" list="rating-ticks">
-                        <datalist id="rating-ticks">
-                          <option value="1"></option>   
-                          <option value="2"></option>
-                          <option value="3"></option>
-                          <option value="4"></option>
-                          <option value="5"></option>
-                        </datalist>
-                        <p id="latterRating"> Current rating: 5 stars</p>
-                        <p> 
-                        <img src="img/star_rating_01_raised_5_stars.png" id="latterimageRating" width="100" height="20" alt="Current rating: 5 stars" id="current-rating">
-                       </p>
-                        <button>Add to Order and submit review</button>
-                    </div>
-                    <div class="menu-item">
-                        <img src="img/matchaLatte.png" alt="Matcha Latte" class="menu-image">
-                        <h3>Matcha Latte</h3>
-                        <p>Earthy matcha blended with steamed milk.(<span>9</span>)</p>
-                        <p>$4.50</p>
-                        <label for="matcha-rating">Rating:</label>
-                        <input type="range" id="matcha-rating" name="matcha-rating" min="1" max="5" value="5" list="rating-ticks">
-                        <p> Current rating: 5 stars</p>
-                        <p>
-                        <img src="img/star_rating_01_raised_5_stars.png" width="100" height="20" alt="Current rating: 5 stars" id="current-rating">
-                        </p>
-                        <button>Add to Order and submit review</button>
-                    </div>
-                    <div class="menu-item">
-                        <img src="img/cookies.png" alt="Cookies" class="menu-image">
-                        <h3>Chocolate Chip Cookie</h3>
-                        <p>Golden cookie with milk chocolate chips.(<span>10</span>)</p>
-                        <p>$2.75</p>
-                        <label for="cookie-rating">Rating:</label>
-                        <input type="range" id="cookie-rating" name="cookie-rating" min="1" max="5" value="5" list="rating-ticks">
-                        <p> Current rating: 5 stars</p>
-                        <p>
-                        <img src="img/star_rating_01_raised_5_stars.png" width="100" height="20" alt="Current rating: 5 stars" id="current-rating">
-                        </p>
-                        <button>Add to Order and submit review</button>
-                    </div>
-                    <div class="menu-item">
-                        <img src="img/bagel.png" alt="bagel" class="menu-image">
-                        <h3>Bagel Sandwich</h3>
-                        <p>Crispy everything bagel with veggies.(<span>12</span>)</p>
-                        <p>$5.00</p>
-                        <label for="bagel-rating">Rating:</label>
-                        <input type="range" id="bagel-rating" name="bagel-rating" min="1" max="5" value="5" list="rating-ticks">
-                        <p> Current rating: 5 stars</p> 
-                        <p>
-                        <img src="img/star_rating_01_raised_5_stars.png" width="100" height="20" alt="Current rating: 5 stars" id="current-rating">
-                        </p>
-                        <button>Add to Order and submit review</button>
-                    </div>
-
-                </div>
-                
-                <button class="carousel-btn next" >&#8250;</button>
-            </div>
-        </div>
-
-    <!-- Insert this script at the bottom of the HTML, but before you use any Firebase services -->
-    <script type="module">
-      import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
-      // Add Firebase products that you want to use
-      import { getAuth } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js';
-      import { getFirestore,collection,query,orderBy,limit,getDocs,onSnapshot } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js';
-
-      /* Change the configuration */
-      const firebaseConfig = {
-        apiKey: "AIzaSyCrm-yZTtIr0H7cEkc1Lb5dN5UKIGg4vpU",
-        authDomain: "test2026-e771f.firebaseapp.com",
-        projectId: "test2026-e771f",
-        storageBucket: "test2026-e771f.firebasestorage.app",
-        messagingSenderId: "503003148107",
-        appId: "1:503003148107:web:ae9ede7100e9c3aa7082ce",
-      };
-      // Initialize Firebase
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      const ratingCollection = collection(db, 'Foodrating');
-
-      // Get top rated items from Firestore
-async function getTopitems(){
-    const q = query(ratingCollection, orderBy('average', 'desc'), limit(3));
-    const snapshot = await getDocs(q);
-
-    const topItems = document.getElementById('top-rated-items');
-
-    // Clear the previous content
-    topItems.innerHTML = "";
-
-    snapshot.forEach((doc)=>{
-        const data = doc.data();
-
-        // Get the item name
-        let itemName = doc.id;
-
-        if (doc.id === 'latte-rating'){
-            itemName = 'Latte';
-        } else if (doc.id === 'matcha-rating'){
-            itemName = 'Matcha Latte';
-        } else if (doc.id === 'cookie-rating'){
-            itemName = 'Chocolate Chip Cookie';
-        } else if (doc.id === 'bagel-rating'){
-            itemName = 'Bagel Sandwich';
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
         }
 
-        // Create an HTML element for each item
-        const item = document.createElement('p');
+        body {
+            max-width: 1200px;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 2rem clamp(1rem, 4vw, 3rem);
+        }
 
-        item.textContent = itemName + " - " +
-            Number(data.average).toFixed(1) + " stars";
+        #popular-section,
+        #top-rated-section {
+            margin: 1rem auto;
+            padding: clamp(1rem, 3vw, 2rem);
+        }
 
-        topItems.appendChild(item);
+        #popular-section h2,
+        #top-rated-section h2 {
+            margin: 0 0 1.5rem;
+            text-align: center;
+        }
+    </style>
+</head>
 
-        console.log(`Item: ${doc.id}, Average Rating: ${data.average}`);
-    });
+<body>
 
-}
+    <!-- Top Rated Items Section -->
+    <div id="top-rated-section">
+        <h2>Top 3 Highest Rated Items</h2>
+        <div id="top-rated-items">
+            <p>Loading top-rated items...</p>
+        </div>
+    </div>
 
-getTopitems();
+    <!-- Popular Items Section -->
+    <div id="popular-section">
+        <h2>Popular Favorites</h2>
 
-      // Update the current rating display for Latte
-      const imgE = document.getElementById('latterimageRating');
-      const ratingE = document.getElementById('latterRating');
-      // getDocs --- staic snapshot,  onSnapshot --- real time update 
-      onSnapshot(ratingCollection,(snapshot)=>{
-        // the database request is done, now we can update the UI
-        snapshot.forEach((doc)=>{
-          //console.log(doc.id, '=>', doc.data());
-          if(doc.id === 'latte-rating'){
-            const data = doc.data();
-            console.log(data);
-            const aver = data.average;
-            console.log(`Item: ${doc.id}, Average Rating: ${aver}`);
-            ratingE.textContent = "Current rating: " + aver + " stars";
-            if (aver >= 4.5){
-              imgE.setAttribute('src', "img/star_rating_01_raised_5_stars.png");
-            } else if (aver >= 3.5){
-              imgE.setAttribute('src', "img/star_rating_02_raised_4_stars.png");
-            } else if (aver >= 2.5){
-               imgE.setAttribute('src', "img/star_rating_03_raised_3_stars.png");
-            } else if (aver >= 1.5){
-              imgE.setAttribute('src', "img/star_rating_04_raised_2_stars.png");
-            } else {
-              imgE.setAttribute('src', "img/star_rating_05_raised_1_star.png");
-            }
-          }
-        });
-      });
+        <div class="carousel-container">
 
+            <button class="carousel-btn prev">&#8249;</button>
 
-    </script>
-  </body>
+            <div class="carousel" id="popular-carousel">
+
+                <div class="menu-item">
+                    <img src="img/hotLatte.png" alt="Latte" class="menu-image">
+                    <h3>Latte</h3>
+                    <p>Smooth espresso combined with steamed milk.(<span>5</span>)</p>
+                    <p>$4.00</p>
+
+                    <label for="latte-rating">Rating:</label>
+                    <input type="range" id="latte-rating" name="latte-rating"
+                        min="1" max="5" value="5" list="rating-ticks">
+
+                    <datalist id="rating-ticks">
+                        <option value="1"></option>
+                        <option value="2"></option>
+                        <option value="3"></option>
+                        <option value="4"></option>
+                        <option value="5"></option>
+                    </datalist>
+
+                    <p id="latterRating">Current rating: 5 stars</p>
+
+                    <p>
+                        <img src="img/star_rating_01_raised_5_stars.png"
+                            id="latterimageRating"
+                            width="100"
+                            height="20"
+                            alt="Current rating: 5 stars">
+                    </p>
+
+                    <button>Add to Order and submit review</button>
+                </div>
+
+                <div class="menu-item">
+                    <img src="img/matchaLatte.png" alt="Matcha Latte" class="menu-image">
+                    <h3>Matcha Latte</h3>
+                    <p>Earthy matcha blended with steamed milk.(<span>9</span>)</p>
+                    <p>$4.50</p>
+
+                    <label for="matcha-rating">Rating:</label>
+                    <input type="range" id="matcha-rating" name="matcha-rating"
+                        min="1" max="5" value="5" list="rating-ticks">
+
+                    <p>Current rating: 5 stars</p>
+
+                    <p>
+                        <img src="img/star_rating_01_raised_5_stars.png"
+                            width="100"
+                            height="20"
+                            alt="Current rating: 5 stars">
+                    </p>
+
+                    <button>Add to Order and submit review</button>
+                </div>
+
+                <div class="menu-item">
+                    <img src="img/cookies.png" alt="Cookies" class="menu-image">
+                    <h3>Chocolate Chip Cookie</h3>
+                    <p>Golden cookie with milk chocolate chips.(<span>10</span>)</p>
+                    <p>$2.75</p>
+
+                    <label for="cookie-rating">Rating:</label>
+                    <input type="range" id="cookie-rating" name="cookie-rating"
+                        min="1" max="5" value="5" list="rating-ticks">
+
+                    <p>Current rating: 5 stars</p>
+
+                    <p>
+                        <img src="img/star_rating_01_raised_5_stars.png"
+                            width="100"
+                            height="20"
+                            alt="Current rating: 5 stars">
+                    </p>
+
+                    <button>Add to Order and submit review</button>
+                </div>
+
+                <div class="menu-item">
+                    <img src="img/bagel.png" alt="Bagel" class="menu-image">
+                    <h3>Bagel Sandwich</h3>
+                    <p>Crispy everything bagel with veggies.(<span>12</span>)</p>
+                    <p>$5.00</p>
+
+                    <label for="bagel-rating">Rating:</label>
+                    <input type="range" id="bagel-rating" name="bagel-rating"
+                        min="1" max="5" value="5" list="rating-ticks">
+
+                    <p>Current rating: 5 stars</p>
+
+                    <p>
+                        <img src="img/star_rating_01_raised_5_stars.png"
+                            width="100"
+                            height="20"
+                            alt="Current rating: 5 stars">
+                    </p>
+
+                    <button>Add to Order and submit review</button>
+                </div>
+
+            </div>
+
+            <button class="carousel-btn next">&#8250;</button>
+
+        </div>
+    </div>
+
+    <!-- Connect to JavaScript -->
+    <script type="module" src="script.js"></script>
+
+</body>
 </html>
